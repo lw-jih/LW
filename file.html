@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodSaver - Reduce Your Food Waste</title>
+    <script src="[cdn.jsdelivr.net](https://cdn.jsdelivr.net/npm/chart.js)"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2d6a4f;
+            --primary-light: #40916c;
+            --primary-dark: #1b4332;
+            --accent: #95d5b2;
+            --warning: #f77f00;
+            --danger: #d62828;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --border: #dee2e6;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .logo svg {
+            width: 32px;
+            height: 32px;
+        }
+
+        nav {
+            display: flex;
+            gap: 1rem;
+        }
+
+        nav button {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        nav button:hover, nav button.active {
+            background: rgba(255,255,255,0.2);
+        }
+
+        /* Main Layout */
+        main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 0.875rem;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .card-subtitle {
+            font-size: 0.875rem;
+            color: var(--gray);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.green { background: #d8f3dc; }
+        .stat-icon.orange { background: #ffedd8; }
+        .stat-icon.red { background: #ffccd5; }
+        .stat-icon.blue { background: #d0f4de; }
+
+        /* Sections */
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--border);
+            color: var(--dark);
+        }
+
+        .btn-secondary:hover {
+            background: #ced4da;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.8rem;
+        }
+
+        /* Forms */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: var(--light);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--gray);
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        /* Status Badges */
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-fresh {
+            background: #d8f3dc;
+            color: #1b4332;
+        }
+
+        .badge-expiring {
+            background: #ffedd8;
+            color: #9d4e00;
+        }
+
+        .badge-expired {
+            background: #ffccd5;
+            color: #a4161a;
+        }
+
+        .badge-used {
+            background: #d0f4de;
+            color: #1b4332;
+        }
+
+        .badge-wasted {
+            background: #ffccd5;
+            color: #a4161a;
+        }
+
+        .badge-donated {
+            background: #caf0f8;
+            color: #0077b6;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        /* Charts */
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Alerts List */
+        .alert-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+        }
+
+        .alert-item.warning {
+            background: #fff3cd;
+            border-left: 4px solid var(--warning);
+        }
+
+        .alert-item.danger {
+            background: #f8d7da;
+            border-left: 4px solid var(--danger);
+        }
+
+        .alert-item.info {
+            background: #cff4fc;
+            border-left: 4px solid #0dcaf0;
+        }
+
+        .alert-icon {
+            font-size: 1.5rem;
+        }
+
+        .alert-content h4 {
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .alert-content p {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        /* Tips */
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .tip-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .tip-card h3 {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary-dark);
+        }
+
+        .tip-card ul {
+            padding-left: 1.5rem;
+        }
+
+        .tip-card li {
+            margin-bottom: 0.5rem;
+            color: var(--gray);
+        }
+
+        /* Search and Filters */
+        .filters {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .search-box::before {
+            content: "🔍";
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .filter-select {
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            min-width: 150px;
+        }
+
+        /* Actions */
+        .actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            padding: 0.4rem 0.6rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--gray);
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            nav {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            main {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                </svg>
+                FoodSaver
+            </div>
+            <nav>
+                <button class="active" onclick="showSection('dashboard')">Dashboard</button>
+                <button onclick="showSection('inventory')">Inventory</button>
+                <button onclick="showSection('log-waste')">Log Usage</button>
+                <button onclick="showSection('analytics')">Analytics</button>
+                <button onclick="showSection('tips')">Tips</button>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section active">
+            <h2 class="section-title" style="margin-bottom: 1.5rem;">Dashboard Overview</h2>
+            
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <p class="card-title">Total Items</p>
+                            <p class="card-value" id="stat-total">0</p>
+                            <p class="card-subtitle">In inventory</p>
+                        </div>
+                        <div class="stat-icon green">📦</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <p class="card-title">Expiring Soon</p>
+                            <p class="card-value" id="stat-expiring">0</p>
+                            <p class="card-subtitle">Within 3 days</p>
+                        </div>
+                        <div class="stat-icon orange">⚠️</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <p class="card-title">Waste This Month</p>
+                            <p class="card-value" id="stat-waste">$0</p>
+                            <p class="card-subtitle">Estimated loss</p>
+                        </div>
+                        <div class="stat-icon red">📉</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <p class="card-title">Waste Reduction</p>
+                            <p class="card-value" id="stat-reduction">0%</p>
+                            <p class="card-subtitle">vs. last month</p>
+                        </div>
+                        <div class="stat-icon blue">🌱</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-bottom: 1.5rem;">
+                <h3 style="margin-bottom: 1rem;">⚡ Action Required</h3>
+                <div id="alerts-container">
+                    <div class="empty-state">
+                        <p>No urgent alerts at this time</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="card">
+                    <h3 style="margin-bottom: 1rem;">Waste Trend (Last 7 Days)</h3>
+                    <div class="chart-container">
+                        <canvas id="wasteTrendChart"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3 style="margin-bottom: 1rem;">Inventory by Category</h3>
+                    <div class="chart-container">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Inventory Section -->
+        <section id="inventory" class="section">
+            <div class="section-header">
+                <h2 class="section-title">Inventory Management</h2>
+                <button class="btn btn-primary" onclick="openModal('add-item')">
+                    + Add Item
+                </button>
+            </div>
+
+            <div class="filters">
+                <div class="search-box">
+                    <input type="text" id="search-inventory" placeholder="Search items..." oninput="filterInventory()">
+                </div>
+                <select class="filter-select" id="filter-category" onchange="filterInventory()">
+                    <option value="">All Categories</option>
+                    <option value="produce">Produce</option>
+                    <option value="dairy">Dairy</option>
+                    <option value="meat">Meat & Seafood</option>
+                    <option value="bakery">Bakery</option>
+                    <option value="frozen">Frozen</option>
+                    <option value="dry">Dry Goods</option>
+                    <option value="beverages">Beverages</option>
+                    <option value="other">Other</option>
+                </select>
+                <select class="filter-select" id="filter-status" onchange="filterInventory()">
+                    <option value="">All Status</option>
+                    <option value="fresh">Fresh</option>
+                    <option value="expiring">Expiring Soon</option>
+                    <option value="expired">Expired</option>
+                </select>
+            </div>
+
+            <div class="card">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Item Name</th>
+                                <th>Category</th>
+                                <th>Quantity</th>
+                                <th>Unit</th>
+                                <th>Cost</th>
+                                <th>Expiry Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventory-table">
+                        </tbody>
+                    </table>
+                </div>
+                <div id="inventory-empty" class="empty-state" style="display: none;">
+                    <p>No items in inventory. Add your first item to get started!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Log Waste Section -->
+        <section id="log-waste" class="section">
+            <div class="section-header">
+                <h2 class="section-title">Log Food Usage</h2>
+            </div>
+
+            <div class="card" style="margin-bottom: 1.5rem;">
+                <h3 style="margin-bottom: 1rem;">Record Item Outcome</h3>
+                <p style="color: var(--gray); margin-bottom: 1.5rem;">Track how inventory items were used to improve your waste analytics.</p>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Select Item</label>
+                        <select id="log-item">
+                            <option value="">Choose an item...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity Used</label>
+                        <input type="number" id="log-quantity" min="0" step="0.1" placeholder="Amount">
+                    </div>
+                    <div class="form-group">
+                        <label>Outcome</label>
+                        <select id="log-outcome">
+                            <option value="used">Used (Sold/Consumed)</option>
+                            <option value="wasted">Wasted (Thrown Away)</option>
+                            <option value="donated">Donated</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="log-date">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Notes (Optional)</label>
+                    <textarea id="log-notes" rows="2" placeholder="Reason for waste, donation details, etc."></textarea>
+                </div>
+                <button class="btn btn-primary" onclick="logUsage()">Log Entry</button>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 1rem;">Recent Usage Log</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Item</th>
+                                <th>Quantity</th>
+                                <th>Outcome</th>
+                                <th>Value</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usage-log-table">
+                        </tbody>
+                    </table>
+                </div>
+                <div id="usage-empty" class="empty-state" style="display: none;">
+                    <p>No usage logs yet. Start tracking how you use your inventory!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Analytics Section -->
+        <section id="analytics" class="section">
+            <div class="section-header">
+                <h2 class="section-title">Waste Analytics</h2>
+                <select class="filter-select" id="analytics-period" onchange="updateAnalytics()">
+                    <option value="7">Last 7 Days</option>
+                    <option value="30" selected>Last 30 Days</option>
+                    <option value="90">Last 90 Days</option>
+                </select>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card">
+                    <p class="card-title">Total Waste Value</p>
+                    <p class="card-value" id="analytics-waste-value">$0</p>
+                </div>
+                <div class="card">
+                    <p class="card-title">Items Wasted</p>
+                    <p class="card-value" id="analytics-items-wasted">0</p>
+                </div>
+                <div class="card">
+                    <p class="card-title">Items Donated</p>
+                    <p class="card-value" id="analytics-items-donated">0</p>
+                </div>
+                <div class="card">
+                    <p class="card-title">Utilization Rate</p>
+                    <p class="card-value" id="analytics-utilization">0%</p>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="card">
+                    <h3 style="margin-bottom: 1rem;">Waste by Category</h3>
+                    <div class="chart-container">
+                        <canvas id="wasteCategoryChart"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3 style="margin-bottom: 1rem;">Outcome Distribution</h3>
+                    <div class="chart-container">
+                        <canvas id="outcomeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 1rem;">Top Wasted Items</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Category</th>
+                                <th>Times Wasted</th>
+                                <th>Total Value Lost</th>
+                                <th>Recommendation</th>
+                            </tr>
+                        </thead>
+                        <tbody id="top-wasted-table">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tips Section -->
+        <section id="tips" class="section">
+            <h2 class="section-title" style="margin-bottom: 1.5rem;">Waste Reduction Tips</h2>
+
+            <div class="tips-grid">
+                <div class="tip-card">
+                    <h3>🥬 Produce Storage</h3>
+                    <ul>
+                        <li>Store leafy greens with a paper towel to absorb moisture</li>
+                        <li>Keep tomatoes at room temperature until ripe</li>
+                        <li>Store herbs like flowers in water in the fridge</li>
+                        <li>Separate ethylene-producing fruits from sensitive vegetables</li>
+                    </ul>
+                </div>
+                <div class="tip-card">
+                    <h3>🧊 Smart Freezing</h3>
+                    <ul>
+                        <li>Freeze bread before it goes stale</li>
+                        <li>Blanch vegetables before freezing for better texture</li>
+                        <li>Use ice cube trays to freeze herbs in olive oil</li>
+                        <li>Label everything with date and contents</li>
+                    </ul>
+                </div>
+                <div class="tip-card">
+                    <h3>📋 Inventory Best Practices</h3>
+                    <ul>
+                        <li>Practice FIFO (First In, First Out)</li>
+                        <li>Check inventory daily, especially perishables</li>
+                        <li>Set up expiry alerts 3 days in advance</li>
+                        <li>Track waste patterns to adjust ordering</li>
+                    </ul>
+                </div>
+                <div class="tip-card">
+                    <h3>🍳 Using Expiring Items</h3>
+                    <ul>
+                        <li>Create daily specials with near-expiry ingredients</li>
+                        <li>Prep soups and sauces to extend vegetable life</li>
+                        <li>Offer discounts on items expiring today</li>
+                        <li>Partner with food rescue organizations</li>
+                    </ul>
+                </div>
+                <div class="tip-card">
+                    <h3>📊 Data-Driven Ordering</h3>
+                    <ul>
+                        <li>Review waste reports before placing orders</li>
+                        <li>Adjust quantities based on seasonal demand</li>
+                        <li>Order more frequently in smaller amounts</li>
+                        <li>Build relationships with suppliers for flexible orders</li>
+                    </ul>
+                </div>
+                <div class="tip-card">
+                    <h3>🤝 Donation Options</h3>
+                    <ul>
+                        <li>Connect with local food banks</li>
+                        <li>Use apps like Too Good To Go</li>
+                        <li>Partner with homeless shelters</li>
+                        <li>Compost what can't be donated</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Add Item Modal -->
+    <div class="modal-overlay" id="modal-add-item">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Add Inventory Item</h3>
+                <button class="modal-close" onclick="closeModal('add-item')">&times;</button>
+            </div>
+            <form onsubmit="addItem(event)">
+                <div class="form-group">
+                    <label>Item Name *</label>
+                    <input type="text" id="item-name" required placeholder="e.g., Roma Tomatoes">
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Category *</label>
+                        <select id="item-category" required>
+                            <option value="">Select...</option>
+                            <option value="produce">Produce</option>
+                            <option value="dairy">Dairy</option>
+                            <option value="meat">Meat & Seafood</option>
+                            <option value="bakery">Bakery</option>
+                            <option value="frozen">Frozen</option>
+                            <option value="dry">Dry Goods</option>
+                            <option value="beverages">Beverages</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity *</label>
+                        <input type="number" id="item-quantity" required min="0" step="0.1" placeholder="Amount">
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Unit</label>
+                        <select id="item-unit">
+                            <option value="units">Units</option>
+                            <option value="kg">Kilograms</option>
+                            <option value="lbs">Pounds</option>
+                            <option value="liters">Liters</option>
+                            <option value="gallons">Gallons</option>
+                            <option value="boxes">Boxes</option>
+                            <option value="cases">Cases</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Cost per Unit ($)</label>
+                        <input type="number" id="item-cost" min="0" step="0.01" placeholder="0.00">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Expiry Date *</label>
+                    <input type="date" id="item-expiry" required>
+                </div>
+                <div class="form-group">
+                    <label>Storage Location</label>
+                    <input type="text" id="item-location" placeholder="e.g., Walk-in Cooler, Shelf A3">
+                </div>
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('add-item')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Item Modal -->
+    <div class="modal-overlay" id="modal-edit-item">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Edit Item</h3>
+                <button class="modal-close" onclick="closeModal('edit-item')">&times;</button>
+            </div>
+            <form onsubmit="saveEditItem(event)">
+                <input type="hidden" id="edit-item-id">
+                <div class="form-group">
+                    <label>Item Name *</label>
+                    <input type="text" id="edit-item-name" required>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Category *</label>
+                        <select id="edit-item-category" required>
+                            <option value="produce">Produce</option>
+                            <option value="dairy">Dairy</option>
+                            <option value="meat">Meat & Seafood</option>
+                            <option value="bakery">Bakery</option>
+                            <option value="frozen">Frozen</option>
+                            <option value="dry">Dry Goods</option>
+                            <option value="beverages">Beverages</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity *</label>
+                        <input type="number" id="edit-item-quantity" required min="0" step="0.1">
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Unit</label>
+                        <select id="edit-item-unit">
+                            <option value="units">Units</option>
+                            <option value="kg">Kilograms</option>
+                            <option value="lbs">Pounds</option>
+                            <option value="liters">Liters</option>
+                            <option value="gallons">Gallons</option>
+                            <option value="boxes">Boxes</option>
+                            <option value="cases">Cases</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Cost per Unit ($)</label>
+                        <input type="number" id="edit-item-cost" min="0" step="0.01">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Expiry Date *</label>
+                    <input type="date" id="edit-item-expiry" required>
+                </div>
+                <div class="form-group">
+                    <label>Storage Location</label>
+                    <input type="text" id="edit-item-location">
+                </div>
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('edit-item')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Data storage
+        let inventory = JSON.parse(localStorage.getItem('foodsaver_inventory')) || [];
+        let usageLog = JSON.parse(localStorage.getItem('foodsaver_usage')) || [];
+
+        // Chart instances
+        let wasteTrendChart, categoryChart, wasteCategoryChart, outcomeChart;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeCharts();
+            renderInventory();
+            renderUsageLog();
+            updateDashboard();
+            updateLogItemDropdown();
+            setDefaultDates();
+        });
+
+        // Navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+
+            if (sectionId === 'analytics') {
+                updateAnalytics();
+            }
+        }
+
+        // Modal handling
+        function openModal(modalId) {
+            document.getElementById(`modal-${modalId}`).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(`modal-${modalId}`).classList.remove('active');
+        }
+
+        // Set default dates
+        function setDefaultDates() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('log-date').value = today;
+            document.getElementById('item-expiry').min = today;
+        }
+
+        // Add inventory item
+        function addItem(e) {
+            e.preventDefault();
+            
+            const item = {
+                id: Date.now(),
+                name: document.getElementById('item-name').value,
+                category: document.getElementById('item-category').value,
+                quantity: parseFloat(document.getElementById('item-quantity').value),
+                unit: document.getElementById('item-unit').value,
+                cost: parseFloat(document.getElementById('item-cost').value) || 0,
+                expiry: document.getElementById('item-expiry').value,
+                location: document.getElementById('item-location').value,
+                dateAdded: new Date().toISOString()
+            };
+
+            inventory.push(item);
+            saveData();
+            renderInventory();
+            updateDashboard();
+            updateLogItemDropdown();
+            closeModal('add-item');
+            e.target.reset();
+            setDefaultDates();
+        }
+
+        // Edit item
+        function editItem(id) {
+            const item = inventory.find(i => i.id === id);
+            if (!item) return;
+
+            document.getElementById('edit-item-id').value = item.id;
+            document.getElementById('edit-item-name').value = item.name;
+            document.getElementById('edit-item-category').value = item.category;
+            document.getElementById('edit-item-quantity').value = item.quantity;
+            document.getElementById('edit-item-unit').value = item.unit;
+            document.getElementById('edit-item-cost').value = item.cost;
+            document.getElementById('edit-item-expiry').value = item.expiry;
+            document.getElementById('edit-item-location').value = item.location || '';
+
+            openModal('edit-item');
+        }
+
+        function saveEditItem(e) {
+            e.preventDefault();
+            
+            const id = parseInt(document.getElementById('edit-item-id').value);
+            const index = inventory.findIndex(i => i.id === id);
+            
+            if (index !== -1) {
+                inventory[index] = {
+                    ...inventory[index],
+                    name: document.getElementById('edit-item-name').value,
+                    category: document.getElementById('edit-item-category').value,
+                    quantity: parseFloat(document.getElementById('edit-item-quantity').value),
+                    unit: document.getElementById('edit-item-unit').value,
+                    cost: parseFloat(document.getElementById('edit-item-cost').value) || 0,
+                    expiry: document.getElementById('edit-item-expiry').value,
+                    location: document.getElementById('edit-item-location').value
+                };
+                
+                saveData();
+                renderInventory();
+                updateDashboard();
+                updateLogItemDropdown();
+                closeModal('edit-item');
+            }
+        }
+
+        // Delete item
+        function deleteItem(id) {
+            if (confirm('Are you sure you want to remove this item?')) {
+                inventory = inventory.filter(i => i.id !== id);
+                saveData();
+                renderInventory();
+                updateDashboard();
+                updateLogItemDropdown();
+            }
+        }
+
+        // Get item status
+        function getItemStatus(expiryDate) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const expiry = new Date(expiryDate);
+            const daysUntil = Math.ceil((expiry - today) / (1000 * 60 * 60 * 24));
+
+            if (daysUntil < 0) return 'expired';
+            if (daysUntil <= 3) return 'expiring';
+            return 'fresh';
+        }
+
+        // Render inventory table
+        function renderInventory() {
+            const tbody = document.getElementById('inventory-table');
+            const emptyState = document.getElementById('inventory-empty');
+            
+            const searchTerm = document.getElementById('search-inventory')?.value.toLowerCase() || '';
+            const categoryFilter = document.getElementById('filter-category')?.value || '';
+            const statusFilter = document.getElementById('filter-status')?.value || '';
+
+            let filtered = inventory.filter(item => {
+                const matchesSearch = item.name.toLowerCase().includes(searchTerm);
+                const matchesCategory = !categoryFilter || item.category === categoryFilter;
+                const matchesStatus = !statusFilter || getItemStatus(item.expiry) === statusFilter;
+                return matchesSearch && matchesCategory && matchesStatus;
+            });
+
+            // Sort by expiry date
+            filtered.sort((a, b) => new Date(a.expiry) - new Date(b.expiry));
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            
+            tbody.innerHTML = filtered.map(item => {
+                const status = getItemStatus(item.expiry);
+                const statusLabel = {
+                    fresh: '<span class="badge badge-fresh">Fresh</span>',
+                    expiring: '<span class="badge badge-expiring">Expiring Soon</span>',
+                    expired: '<span class="badge badge-expired">Expired</span>'
+                }[status];
+
+                const categoryLabels = {
+                    produce: 'Produce',
+                    dairy: 'Dairy',
+                    meat: 'Meat & Seafood',
+                    bakery: 'Bakery',
+                    frozen: 'Frozen',
+                    dry: 'Dry Goods',
+                    beverages: 'Beverages',
+                    other: 'Other'
+                };
+
+                return `
+                    <tr>
+                        <td><strong>${item.name}</strong></td>
+                        <td>${categoryLabels[item.category] || item.category}</td>
+                        <td>${item.quantity}</td>
+                        <td>${item.unit}</td>
+                        <td>$${(item.cost * item.quantity).toFixed(2)}</td>
+                        <td>${formatDate(item.expiry)}</td>
+                        <td>${statusLabel}</td>
+                        <td>
+                            <div class="actions">
+                                <button class="action-btn" onclick="editItem(${item.id})" title="Edit">✏️</button>
+                                <button class="action-btn" onclick="deleteItem(${item.id})" title="Delete">🗑️</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterInventory() {
+            renderInventory();
+        }
+
+        // Log usage
+        function updateLogItemDropdown() {
+            const select = document.getElementById('log-item');
+            select.innerHTML = '<option value="">Choose an item...</option>' +
+                inventory.map(item => 
+                    `<option value="${item.id}">${item.name} (${item.quantity} ${item.unit})</option>`
+                ).join('');
+        }
+
+        function logUsage() {
+            const itemId = parseInt(document.getElementById('log-item').value);
+            const quantity = parseFloat(document.getElementById('log-quantity').value);
+            const outcome = document.getElementById('log-outcome').value;
+            const date = document.getElementById('log-date').value;
+            const notes = document.getElementById('log-notes').value;
+
+            if (!itemId || !quantity || !date) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            const item = inventory.find(i => i.id === itemId);
+            if (!item) {
+                alert('Item not found');
+                return;
+            }
+
+            if (quantity > item.quantity) {
+                alert('Quantity exceeds available inventory');
+                return;
+            }
+
+            // Create usage log entry
+            const logEntry = {
+                id: Date.now(),
+                itemId: item.id,
+                itemName: item.name,
+                category: item.category,
+                quantity: quantity,
+                unit: item.unit,
+                cost: item.cost,
+                totalValue: quantity * item.cost,
+                outcome: outcome,
+                date: date,
+                notes: notes
+            };
+
+            usageLog.push(logEntry);
+
+            // Update inventory quantity
+            item.quantity -= quantity;
+            if (item.quantity <= 0) {
+                inventory = inventory.filter(i => i.id !== itemId);
+            }
+
+            saveData();
+            renderInventory();
+            renderUsageLog();
+            updateDashboard();
+            updateLogItemDropdown();
+
+            // Reset form
+            document.getElementById('log-item').value = '';
+            document.getElementById('log-quantity').value = '';
+            document.getElementById('log-notes').value = '';
+        }
+
+        function renderUsageLog() {
+            const tbody = document.getElementById('usage-log-table');
+            const emptyState = document.getElementById('usage-empty');
+
+            const sorted = [...usageLog].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 50);
+
+            if (sorted.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+
+            const outcomeLabels = {
+                used: '<span class="badge badge-used">Used</span>',
+                wasted: '<span class="badge badge-wasted">Wasted</span>',
+                donated: '<span class="badge badge-donated">Donated</span>'
+            };
+
+            tbody.innerHTML = sorted.map(log => `
+                <tr>
+                    <td>${formatDate(log.date)}</td>
+                    <td>${log.itemName}</td>
+                    <td>${log.quantity} ${log.unit}</td>
+                    <td>${outcomeLabels[log.outcome]}</td>
+                    <td>$${log.totalValue.toFixed(2)}</td>
+                    <td>${log.notes || '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Dashboard
+        function updateDashboard() {
+            // Stats
+            document.getElementById('stat-total').textContent = inventory.length;
+            
+            const expiring = inventory.filter(i => getItemStatus(i.expiry) === 'expiring').length;
+            document.getElementById('stat-expiring').textContent = expiring;
+
+            // This month's waste
+            const thisMonth = new Date();
+            const monthStart = new Date(thisMonth.getFullYear(), thisMonth.getMonth(), 1);
+            const monthWaste = usageLog
+                .filter(l => l.outcome === 'wasted' && new Date(l.date) >= monthStart)
+                .reduce((sum, l) => sum + l.totalValue, 0);
+            document.getElementById('stat-waste').textContent = '$' + monthWaste.toFixed(2);
+
+            // Waste reduction (compare to previous month)
+            const lastMonthStart = new Date(thisMonth.getFullYear(), thisMonth.getMonth() - 1, 1);
+            const lastMonthEnd = new Date(thisMonth.getFullYear(), thisMonth.getMonth(), 0);
+            const lastMonthWaste = usageLog
+                .filter(l => l.outcome === 'wasted' && 
+                    new Date(l.date) >= lastMonthStart && 
+                    new Date(l.date) <= lastMonthEnd)
+                .reduce((sum, l) => sum + l.totalValue, 0);
+
+            let reduction = 0;
+            if (lastMonthWaste > 0) {
+                reduction = ((lastMonthWaste - monthWaste) / lastMonthWaste * 100).toFixed(0);
+            }
+            document.getElementById('stat-reduction').textContent = 
+                (reduction >= 0 ? '+' : '') + reduction + '%';
+
+            // Alerts
+            updateAlerts();
+            
+            // Charts
+            updateDashboardCharts();
+        }
+
+        function updateAlerts() {
+            const container = document.getElementById('alerts-container');
+            const alerts = [];
+
+            // Expired items
+            const expired = inventory.filter(i => getItemStatus(i.expiry) === 'expired');
+            if (expired.length > 0) {
+                alerts.push({
+                    type: 'danger',
+                    icon: '🚨',
+                    title: `${expired.length} item(s) have expired`,
+                    description: expired.slice(0, 3).map(i => i.name).join(', ') + 
+                        (expired.length > 3 ? ` and ${expired.length - 3} more` : '')
+                });
+            }
+
+            // Expiring soon
+            const expiring = inventory.filter(i => getItemStatus(i.expiry) === 'expiring');
+            if (expiring.length > 0) {
+                alerts.push({
+                    type: 'warning',
+                    icon: '⚠️',
+                    title: `${expiring.length} item(s) expiring within 3 days`,
+                    description: expiring.slice(0, 3).map(i => i.name).join(', ') +
+                        (expiring.length > 3 ? ` and ${expiring.length - 3} more` : '')
+                });
+            }
+
+            // High waste alert
+            const recentWaste = usageLog
+                .filter(l => l.outcome === 'wasted' && 
+                    new Date(l.date) >= new Date(Date.now() - 7 * 24 * 60 * 60 * 1000))
+                .reduce((sum, l) => sum + l.totalValue, 0);
+            
+            if (recentWaste > 100) {
+                alerts.push({
+                    type: 'info',
+                    icon: '💡',
+                    title: `$${recentWaste.toFixed(2)} wasted in the last 7 days`,
+                    description: 'Review your ordering patterns and consider reducing quantities'
+                });
+            }
+
+            if (alerts.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>No urgent alerts at this time 👍</p></div>';
+                return;
+            }
+
+            container.innerHTML = alerts.map(alert => `
+                <div class="alert-item ${alert.type}">
+                    <span class="alert-icon">${alert.icon}</span>
+                    <div class="alert-content">
+                        <h4>${alert.title}</h4>
+                        <p>${alert.description}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Charts
+        function initializeCharts() {
+            const chartOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            };
+
+            // Waste trend chart
+            const wasteTrendCtx = document.getElementById('wasteTrendChart').getContext('2d');
+            wasteTrendChart = new Chart(wasteTrendCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Waste Value ($)',
+                        data: [],
+                        borderColor: '#d62828',
+                        backgroundColor: 'rgba(214, 40, 40, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    ...chartOptions,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: value => '$' + value
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Category chart
+            const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+            categoryChart = new Chart(categoryCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        data: [],
+                        backgroundColor: [
+                            '#2d6a4f', '#40916c', '#52b788', '#74c69d',
+                            '#95d5b2', '#b7e4c7', '#d8f3dc', '#1b4332'
+                        ]
+                    }]
+                },
+                options: chartOptions
+            });
+
+            // Waste category chart (analytics)
+            const wasteCategoryCtx = document.getElementById('wasteCategoryChart').getContext('2d');
+            wasteCategoryChart = new Chart(wasteCategoryCtx, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Waste Value ($)',
+                        data: [],
+                        backgroundColor: '#d62828'
+                    }]
+                },
+                options: {
+                    ...chartOptions,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: value => '$' + value
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Outcome chart
+            const outcomeCtx = document.getElementById('outcomeChart').getContext('2d');
+            outcomeChart = new Chart(outcomeCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Used', 'Wasted', 'Donated'],
+                    datasets: [{
+                        data: [0, 0, 0],
+                        backgroundColor: ['#2d6a4f', '#d62828', '#0077b6']
+                    }]
+                },
+                options: chartOptions
+            });
+
+            updateDashboardCharts();
+        }
+
+        function updateDashboardCharts() {
+            // Waste trend (last 7 days)
+            const last7Days = [];
+            const wasteByDay = [];
+            
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toISOString().split('T')[0];
+                last7Days.push(formatDateShort(dateStr));
+                
+                const dayWaste = usageLog
+                    .filter(l => l.outcome === 'wasted' && l.date === dateStr)
+                    .reduce((sum, l) => sum + l.totalValue, 0);
+                wasteByDay.push(dayWaste);
+            }
+
+            wasteTrendChart.data.labels = last7Days;
+            wasteTrendChart.data.datasets[0].data = wasteByDay;
+            wasteTrendChart.update();
+
+            // Category distribution
+            const categoryLabels = {
+                produce: 'Produce',
+                dairy: 'Dairy',
+                meat: 'Meat & Seafood',
+                bakery: 'Bakery',
+                frozen: 'Frozen',
+                dry: 'Dry Goods',
+                beverages: 'Beverages',
+                other: 'Other'
+            };
+
+            const categories = {};
+            inventory.forEach(item => {
+                const cat = categoryLabels[item.category] || item.category;
+                categories[cat] = (categories[cat] || 0) + item.quantity;
+            });
+
+            categoryChart.data.labels = Object.keys(categories);
+            categoryChart.data.datasets[0].data = Object.values(categories);
+            categoryChart.update();
+        }
+
+        function updateAnalytics() {
+            const days = parseInt(document.getElementById('analytics-period').value);
+            const startDate = new Date();
+            startDate.setDate(startDate.getDate() - days);
+
+            const periodLogs = usageLog.filter(l => new Date(l.date) >= startDate);
+
+            // Stats
+            const wasteValue = periodLogs
+                .filter(l => l.outcome === 'wasted')
+                .reduce((sum, l) => sum + l.totalValue, 0);
+            document.getElementById('analytics-waste-value').textContent = '$' + wasteValue.toFixed(2);
+
+            const itemsWasted = periodLogs.filter(l => l.outcome === 'wasted').length;
+            document.getElementById('analytics-items-wasted').textContent = itemsWasted;
+
+            const itemsDonated = periodLogs.filter(l => l.outcome === 'donated').length;
+            document.getElementById('analytics-items-donated').textContent = itemsDonated;
+
+            const totalItems = periodLogs.length;
+            const usedItems = periodLogs.filter(l => l.outcome === 'used').length;
+            const utilization = totalItems > 0 ? ((usedItems / totalItems) * 100).toFixed(0) : 0;
+            document.getElementById('analytics-utilization').textContent = utilization + '%';
+
+            // Waste by category chart
+            const categoryLabels = {
+                produce: 'Produce',
+                dairy: 'Dairy',
+                meat: 'Meat & Seafood',
+                bakery: 'Bakery',
+                frozen: 'Frozen',
+                dry: 'Dry Goods',
+                beverages: 'Beverages',
+                other: 'Other'
+            };
+
+            const wasteByCategory = {};
+            periodLogs
+                .filter(l => l.outcome === 'wasted')
+                .forEach(l => {
+                    const cat = categoryLabels[l.category] || l.category;
+                    wasteByCategory[cat] = (wasteByCategory[cat] || 0) + l.totalValue;
+                });
+
+            wasteCategoryChart.data.labels = Object.keys(wasteByCategory);
+            wasteCategoryChart.data.datasets[0].data = Object.values(wasteByCategory);
+            wasteCategoryChart.update();
+
+            // Outcome distribution
+            const outcomes = {
+                used: periodLogs.filter(l => l.outcome === 'used').reduce((sum, l) => sum + l.totalValue, 0),
+                wasted: wasteValue,
+                donated: periodLogs.filter(l => l.outcome === 'donated').reduce((sum, l) => sum + l.totalValue, 0)
+            };
+
+            outcomeChart.data.datasets[0].data = [outcomes.used, outcomes.wasted, outcomes.donated];
+            outcomeChart.update();
+
+            // Top wasted items
+            const wastedItems = {};
+            periodLogs
+                .filter(l => l.outcome === 'wasted')
+                .forEach(l => {
+                    if (!wastedItems[l.itemName]) {
+                        wastedItems[l.itemName] = {
+                            name: l.itemName,
+                            category: categoryLabels[l.category] || l.category,
+                            count: 0,
+                            totalValue: 0
+                        };
+                    }
+                    wastedItems[l.itemName].count++;
+                    wastedItems[l.itemName].totalValue += l.totalValue;
+                });
+
+            const topWasted = Object.values(wastedItems)
+                .sort((a, b) => b.totalValue - a.totalValue)
+                .slice(0, 5);
+
+            const tbody = document.getElementById('top-wasted-table');
+            if (topWasted.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--gray);">No waste data for this period</td></tr>';
+            } else {
+                tbody.innerHTML = topWasted.map(item => `
+                    <tr>
+                        <td><strong>${item.name}</strong></td>
+                        <td>${item.category}</td>
+                        <td>${item.count}</td>
+                        <td>$${item.totalValue.toFixed(2)}</td>
+                        <td>Consider ordering ${item.count > 2 ? '30-50%' : '20%'} less</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // Utilities
+        function saveData() {
+            localStorage.setItem('foodsaver_inventory', JSON.stringify(inventory));
+            localStorage.setItem('foodsaver_usage', JSON.stringify(usageLog));
+        }
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', { 
+                month: 'short', 
+                day: 'numeric', 
+                year: 'numeric' 
+            });
+        }
+
+        function formatDateShort(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', { 
+                month: 'short', 
+                day: 'numeric'
+            });
+        }
+
+        // Close modal on outside click
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    overlay.classList.remove('active');
+                }
+            });
+        });
+
+        // Demo data (uncomment to populate with sample data)
+        /*
+        function loadDemoData() {
+            inventory = [
+                { id: 1, name: 'Roma Tomatoes', category: 'produce', quantity: 5, unit: 'kg', cost: 3.50, expiry: '2024-01-20', location: 'Walk-in Cooler' },
+                { id: 2, name: 'Whole Milk', category: 'dairy', quantity: 10, unit: 'liters', cost: 2.00, expiry: '2024-01-18', location: 'Refrigerator' },
+                { id: 3, name: 'Chicken Breast', category: 'meat', quantity: 8, unit: 'kg', cost: 12.00, expiry: '2024-01-16', location: 'Freezer' },
+                { id: 4, name: 'Sourdough Bread', category: 'bakery', quantity: 15, unit: 'units', cost: 4.50, expiry: '2024-01-15', location: 'Shelf A' },
+                { id: 5, name: 'Mixed Greens', category: 'produce', quantity: 3, unit: 'kg', cost: 8.00, expiry: '2024-01-14', location: 'Walk-in Cooler' }
+            ];
+            saveData();
+            renderInventory();
+            updateDashboard();
+            updateLogItemDropdown();
+        }
+        // loadDemoData();
+        */
+    </script>
+</body>
+</html>
